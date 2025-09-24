@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - DROPI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-10">
+        <div class="row align-items-center min-vh-75">
+            <!-- Left side - Branding -->
+            <div class="col-md-6 d-none d-md-block">
+                <div class="text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-truck display-1" style="color: #FF5722;"></i>
+                    </div>
+                    <h2 class="dropi-brand-font mb-3">Bienvenido a DROPI</h2>
+                    <p class="lead text-muted mb-4">
+                        El mejor aliado logístico para tu Ecommerce
+                    </p>
+                    <div class="dropi-countries">
+                        <h6 class="mb-3">
+                            <i class="bi bi-globe-americas me-2"></i>
+                            Presencia en Latinoamérica
+                        </h6>
+                        <div>
+                            <span class="country-badge small">🇨🇴 Colombia</span>
+                            <span class="country-badge small">🇲🇽 México</span>
+                            <span class="country-badge small">🇵🇦 Panamá</span>
+                            <span class="country-badge small">🇨🇱 Chile</span>
+                            <span class="country-badge small">🇪🇨 Ecuador</span>
+                            <span class="country-badge small">🇵🇪 Perú</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right side - Login Form -->
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                 style="width: 80px; height: 80px; background-color: #FF5722;">
+                                <i class="bi bi-person-fill text-white fs-1"></i>
+                            </div>
+                            <h2 class="h3 mb-2">Iniciar Sesión</h2>
+                            <p class="text-muted">Acceso para empleados de Dropi</p>
+                        </div>
+
+                        <form method="POST">
+                            <div class="mb-4">
+                                <label for="email" class="form-label">Correo Electrónico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="email" 
+                                           placeholder="tu.nombre@dropi.co"
+                                           required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password" 
+                                           placeholder="Tu contraseña segura"
+                                           required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-4">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                Iniciar Sesión
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <p class="mb-0">¿Eres nuevo en el equipo? 
+                                <a href="{{ url_for('auth.register') }}" class="text-decoration-none">
+                                    <strong>Solicita tu registro aquí</strong>
+                                </a>
+                            </p>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="text-center">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check me-2"></i>
+                                Solo empleados @dropi.co pueden acceder
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional info section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="text-center">
+            <h5 class="text-muted mb-3">Sistema de Validación de Proveedores</h5>
+            <p class="text-muted small mb-0">
+                Plataforma interna para validar y gestionar proveedores en toda Latinoamérica
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %} 

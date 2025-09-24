@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DROPI Validación de Proveedores{% endblock %}
+
+{% set show_countries_section = true %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1><i class="bi bi-speedometer2 me-3"></i>Dashboard</h1>
+                <p class="lead mb-0">
+                    Bienvenido, <strong>{{ current_user.nombre }}</strong>
+                    {% if current_user.is_admin %}
+                        - Panel de Administración
+                    {% else %}
+                        - Empleado Dropi
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('main.submit_form') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Nueva Validación
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-5">
+    {% if current_user.is_admin and admin_stats %}
+        <div class="col-md-3 mb-3">
+            <div class="dropi-stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-files"></i>
+                </div>
+                <h2 class="stat-number">{{ admin_stats.total }}</h2>
+                <p class="stat-label">Total Validaciones</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="dropi-stat-card" style="background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);">
+                <div class="stat-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h2 class="stat-number">{{ admin_stats.pending }}</h2>
+                <p class="stat-label">Pendientes</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="dropi-stat-card" style="background: linear-gradient(135deg, #00C853 0%, #4CAF50 100%);">
+                <div class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h2 class="stat-number">{{ admin_stats.approved }}</h2>
+                <p class="stat-label">Aprobadas</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="dropi-stat-card" style="background: linear-gradient(135deg, #F44336 0%, #E57373 100%);">
+                <div class="stat-icon">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <h2 class="stat-number">{{ admin_stats.rejected }}</h2>
+                <p class="stat-label">Rechazadas</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-md-4 mb-3">
+            <div class="dropi-stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <h2 class="stat-number">{{ submissions|length }}</h2>
+                <p class="stat-label">Mis Validaciones</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="dropi-stat-card" style="background: linear-gradient(135deg, #00C853 0%, #4CAF50 100%);">
+                <div class="stat-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <h2 class="stat-number" style="font-size: 1.5rem;">Validador</h2>
+                <p class="stat-label">Mi Rol en Dropi</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="dropi-stat-card" style="background: linear-gradient(135deg, #FF7043 0%, #FF8A65 100%);">
+                <div class="stat-icon">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <h2 class="stat-number" style="font-size: 1rem;">{{ current_user.fecha_registro.strftime('%d/%m/%Y') }}</h2>
+                <p class="stat-label">Fecha de Registro</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Employee Info Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-badge me-2"></i>Información del Empleado Dropi
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 80px; height: 80px;">
+                                <i class="bi bi-person-fill text-white fs-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-person me-2" style="color: #FF5722;"></i>Nombre:</strong> 
+                                    {{ current_user.nombre }}
+                                </p>
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-envelope me-2" style="color: #FF5722;"></i>Email:</strong> 
+                                    {{ current_user.email }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-shield-check me-2" style="color: #FF5722;"></i>Rol:</strong> 
+                                    {% if current_user.is_admin %}
+                                        <span class="badge bg-danger">Administrador</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Validador</span>
+                                    {% endif %}
+                                </p>
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-calendar3 me-2" style="color: #FF5722;"></i>Registro:</strong> 
+                                    {{ current_user.fecha_registro.strftime('%d/%m/%Y') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sistema de Almacenamiento -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cloud me-2"></i>Sistema de Almacenamiento
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Información sobre GCS -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-cloud-check-fill text-primary fs-3 me-3"></i>
+                            <div>
+                                <h6 class="mb-1">✅ Google Cloud Storage Activo</h6>
+                                <p class="mb-0 text-muted">Los archivos se guardan automáticamente en Google Cloud Storage (GCS)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Controls (if admin) -->
+{% if current_user.is_admin %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear me-2"></i>Panel de Administración
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary btn-lg w-100 mb-2">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard Administrativo
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="{{ url_for('admin.list_submissions') }}" class="btn btn-outline-secondary btn-lg w-100 mb-2">
+                            <i class="bi bi-list-check me-2"></i>Gestionar Todas las Validaciones
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Historial de Validaciones -->
+<div class="card mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-clock-history me-2"></i>
+            {% if current_user.is_admin %}
+                Últimas Validaciones del Sistema
+            {% else %}
+                Mi Historial de Validaciones
+            {% endif %}
+        </h5>
+        <span class="badge bg-info">{{ submissions|length }} registro(s)</span>
+    </div>
+    <div class="card-body">
+        {% if submissions %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th width="10%">ID</th>
+                            <th width="30%">Proveedor</th>
+                            <th width="15%">País</th>
+                            {% if current_user.is_admin %}
+                                <th width="20%">Empleado</th>
+                            {% endif %}
+                            <th width="15%">Fecha</th>
+                            <th width="10%">Estado</th>
+                            <th width="10%">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in submissions %}
+                            <tr>
+                                <td>
+                                    <strong style="color: #FF5722;">#{{ submission.id }}</strong>
+                                </td>
+                                <td>
+                                    <strong>{{ submission.proveedor_nombre }}</strong><br>
+                                    <small class="text-muted">{{ submission.proveedor_identificacion }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ submission.proveedor_pais }}
+                                    </span>
+                                </td>
+                                {% if current_user.is_admin %}
+                                    <td>
+                                        <strong>{{ submission.dropi_user.nombre }}</strong><br>
+                                        <small class="text-muted">{{ submission.dropi_user.email }}</small>
+                                    </td>
+                                {% endif %}
+                                <td>
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    {{ submission.timestamp.strftime('%d/%m/%Y') }}<br>
+                                    <small class="text-muted">{{ submission.timestamp.strftime('%H:%M') }}</small>
+                                </td>
+                                <td>
+                                    {% if submission.status.value == 'pendiente' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock me-1"></i>Pendiente
+                                        </span>
+                                    {% elif submission.status.value == 'aprobado' %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Aprobado
+                                        </span>
+                                    {% elif submission.status.value == 'rechazado' %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle me-1"></i>Rechazado
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('main.view_submission', submission_id=submission.id) }}" 
+                                       class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye me-1"></i>Ver
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-file-earmark-plus display-1 text-muted"></i>
+                </div>
+                <h4 class="mb-3">No hay validaciones registradas</h4>
+                <p class="text-muted mb-4">
+                    {% if current_user.is_admin %}
+                        El sistema aún no tiene validaciones de proveedores registradas.
+                    {% else %}
+                        Aún no has enviado ninguna validación de proveedor.
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('main.submit_form') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Crear Primera Validación
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Information Cards -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <i class="bi bi-list-check me-2" style="color: #FF5722;"></i>
+                <strong>Proceso de Validación</strong>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="badge rounded-pill me-3" style="background-color: #FF5722;">1</div>
+                    <div>
+                        <strong>Completar Formulario</strong><br>
+                        <small class="text-muted">Llenar toda la información requerida del proveedor</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-3">
+                    <div class="badge rounded-pill me-3" style="background-color: #FF5722;">2</div>
+                    <div>
+                        <strong>Adjuntar Documentos</strong><br>
+                        <small class="text-muted">Subir todos los documentos específicos del país</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-3">
+                    <div class="badge rounded-pill me-3" style="background-color: #FF5722;">3</div>
+                    <div>
+                        <strong>Enviar Validación</strong><br>
+                        <small class="text-muted">Revisar y enviar para evaluación</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start">
+                    <div class="badge bg-success rounded-pill me-3">4</div>
+                    <div>
+                        <strong>Revisión Completada</strong><br>
+                        <small class="text-muted">Recibir respuesta del equipo de validación</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-light">
+                <i class="bi bi-shield-check me-2 text-success"></i>
+                <strong>Seguridad de Datos DROPI</strong>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>Almacenamiento Seguro:</strong><br>
+                        <small class="text-muted">Todos los documentos en Google Cloud Storage</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>Acceso Restringido:</strong><br>
+                        <small class="text-muted">Solo empleados @dropi.co autorizados</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>Cumplimiento Legal:</strong><br>
+                        <small class="text-muted">Normativas de protección de datos</small>
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <strong>Respaldo Automático:</strong><br>
+                        <small class="text-muted">Backups seguros en la nube</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

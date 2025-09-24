@@ -1,0 +1,194 @@
+--- app/forms_structure copy.py	2025-06-20 11:09:49
++++ app/forms_structure.py	2025-06-20 14:15:21
+@@ -309,9 +309,65 @@
+                 "label": "Dirección Comercial",
+                 "type": "string",
+                 "required": True
+-            }
++            },
++            {
++                "key": "id_bodega",
++                "label": "ID de Bodega Dropi",
++                "type": "string",
++                "required": True
++            },
++            {
++                "key": "departamento",
++                "label": "Departamento",
++                "type": "string",
++                "required": True
++            },
++            {
++                "key": "ciudad",
++                "label": "Ciudad",
++                "type": "enum",
++                "options": "LISTA_CIUDADES_SEGUN_DEPARTAMENTO",
++                "required": True
++            },
++            {
++                "key": "direccion_valida",
++                "label": "¿La dirección física coincide con la plataforma?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": True
++            },
++            {
++                "key": "visita_efectiva",
++                "label": "¿Se pudo realizar la visita?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": True
++            },
++            {
++                "key": "evidencia_direccion",
++                "label": "Evidencia de la Dirección Física",
++                "type": "file",
++                "accept": ["jpg", "png", "pdf"],
++                "required": False
++            },
+         ]
+     },
++    {'section': 'auditoria_operativa_bodega', 
++     'title': 'Auditoría Operativa de la Bodega', 
++     'fields': [{'key': 'zona_recibo', 'label': '¿Cuenta con zona de recibo de mercancía?', 'type': 'enum', 'options': ['Sí', 'No'], 'required': False}, 
++                                                                           {'key': 'zona_picking', 'label': '¿Tiene zona de alistamiento (Picking)?', 'type': 'enum', 'options': ['Sí', 'No'], 'required': False}, 
++                                                                           {'key': 'zona_despacho', 'label': '¿Cuenta con zona de despacho y expedición?', 'type': 'enum', 'options': ['Sí', 'No'], 'required': False}, 
++                                                                           {'key': 'equipos_operacion', 'label': 'Equipos logísticos disponibles', 'type': 'group_files', 'fields': [{'key': 'computador', 'label': 'Computador', 'type': 'file'}, 
++                                                                                                                                                                                     {'key': 'telefono_android', 'label': 'Teléfono Android', 'type': 'file'}, 
++                                                                                                                                                                                     {'key': 'impresora_termica', 'label': 'Impresora térmica', 'type': 'file'}, 
++                                                                                                                                                                                     {'key': 'impresora_tradicional', 'label': 'Impresora tradicional', 'type': 'file'}, 
++                                                                                                                                                                                     {'key': 'lector_laser', 'label': 'Lector láser', 'type': 'file'}, {'key': 'material_embalaje', 'label': 'Material de embalaje', 'type': 'file'}]}, 
++                                                                                                                                                                                     {'key': 'tiene_inventario', 'label': '¿Cuenta con inventario visible para despacho?', 'type': 'enum', 'options': ['Sí', 'No'], 'required': False}, 
++                                                                                                                                                                                     {'key': 'evidencia_inventario', 'label': 'Evidencia del inventario', 'type': 'file', 'accept': ['jpg', 'png'], 'required': False}, 
++                                                                                                                                                                                     {'key': 'id_producto_auditado', 'label': 'ID de producto auditado (stock aleatorio)', 'type': 'string', 'required': False}, 
++                                                                                                                                                                                     {'key': 'evidencia_producto', 'label': 'Evidencia fotográfica del producto auditado', 'type': 'file', 'accept': ['jpg', 'png'], 'required': False}, 
++                                                                                                                                                                                     {'key': 'calificacion_general', 'label': 'Calificación general de la auditoría (1–5)', 'type': 'enum', 'options': ['1', '2', '3', '4', '5'], 'required': False}, {'key': 'observaciones_auditor', 'label': 'Observaciones generales del auditor', 'type': 'text', 'required': False}]
++                                                                                                                                                                                     },
+     {
+         "section": "clasificacion_actividad",
+         "title": "Clasificación (Actividad del Proveedor)",
+@@ -596,6 +652,12 @@
+         "section": "procesos_empaque_embalaje",
+         "title": "Procesos de Empaque y Embalaje",
+         "fields": [
++            {
++                "key": "id_producto_auditado",
++                "label": "ID de producto auditado (stock aleatorio)",
++                "type": "string",
++                "required": False
++            },
+             {
+                 "key": "embalaje_adecuado",
+                 "label": "¿Realiza embalaje adecuado?",
+@@ -662,6 +724,13 @@
+                 "type": "file",
+                 "required": False,
+                 "multiple": True
++            },
++            {
++                "key": "evidencia_producto",
++                "label": "Evidencia fotográfica del producto auditado",
++                "type": "file",
++                "accept": ["jpg", "png"],
++                "required": False
+             }
+         ]
+     },
+@@ -670,6 +739,55 @@
+         "title": "Transporte y Despacho",
+         "fields": [
+             {
++                "key": "cuenta_con_zona_de_recepcion",
++                "label": "¿Cuenta con zona de recepción de mercancía?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": False
++            },
++            {
++                "key": "evidencia_zona_recepcion",
++                "label": "Evidencia de la zona de recepción",
++                "type": "file",
++                "accept": ["jpg", "png", "pdf"],
++                "required": False
++            },
++            {
++                "key": "cuenta_con_zona_de_alistamiento",
++                "label": "¿Cuenta con zona de alistamiento de mercancía?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": False
++            },
++            {
++                "key": "evidencia_zona_alistamiento",
++                "label": "Evidencia de la zona de alistamiento",
++                "type": "file",
++                "accept": ["jpg", "png", "pdf"],
++                "required": False
++            },
++            {
++                "key": "cuenta_con_zona_de_despacho",
++                "label": "¿Cuenta con zona de despacho de mercancía y expedición?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": False
++            },
++            {
++                "key": "evidencia_zona_despacho",
++                "label": "Evidencia de la zona de despacho",
++                "type": "file",
++                "accept": ["jpg", "png", "pdf"],
++                "required": False
++            },
++            {
++                "key": "cuenta_con_inventario_visible",
++                "label": "¿Cuenta con inventario visible para despacho?",
++                "type": "enum",
++                "options": ["Sí", "No"],
++                "required": False
++            },
++            {
+                 "key": "flota_propia",
+                 "label": "¿Dispone de flota propia?",
+                 "type": "enum",
+@@ -1007,18 +1125,21 @@
+                 "required": True
+             },
+             {
+-                "key": "observaciones_resultado",
+-                "label": "Observaciones del resultado final",
++                "key": "calificacion_general",
++                "label": "Calificación general de la auditoría (1–5)",
++                "type": "enum",
++                "options": ["1", "2", "3", "4", "5"],
++                "required": True
++            },
++            {
++                "key": "observaciones_generales",
++                "label": "Observaciones generales del auditor",
+                 "type": "text",
+-                "required": False,
+-                "depends_on": {
+-                    "field": "resultado_evaluacion",
+-                    "value": "Con observaciones"
+-                }
++                "required": True
+             },
+             {
+-                "key": "firma_evaluador",
+-                "label": "Firma digital del evaluador",
++                "key": "nombre_evaluador",
++                "label": "Nombre del evaluador",
+                 "type": "string",
+                 "required": True,
+                 "placeholder": "Escriba su nombre completo como firma"
+@@ -1030,8 +1151,8 @@
+                 "required": True
+             },
+             {
+-                "key": "firma_representante",
+-                "label": "Firma digital del representante del proveedor",
++                "key": "nombre_representante",
++                "label": "Nombre del representante del proveedor",
+                 "type": "string",
+                 "required": True,
+                 "placeholder": "Escriba su nombre completo como firma"

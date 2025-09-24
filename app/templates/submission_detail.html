@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Envío #{{ submission.id }} - Validación de Proveedores{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    Detalle de Envío #{{ submission.id }}
+                </h2>
+                <p class="text-muted">Información detallada de su validación</p>
+            </div>
+            <div>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Volver al Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Información General del Envío -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>Información General
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Proveedor:</strong> {{ submission.proveedor_nombre }}</p>
+                        <p><strong>Tipo:</strong> {{ submission.proveedor_tipo.value }}</p>
+                        <p><strong>Identificación:</strong> {{ submission.proveedor_identificacion }}</p>
+                        <p><strong>Email:</strong> {{ submission.proveedor_email }}</p>
+                        <p><strong>Validado por:</strong> {{ submission.dropi_user.nombre }}</p>
+                        <p><strong>Fecha de Validación:</strong> {{ submission.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header 
+                        {% if submission.status.value == 'pendiente' %}bg-warning text-dark
+                        {% elif submission.status.value == 'aprobado' %}bg-success text-white
+                        {% elif submission.status.value == 'rechazado' %}bg-danger text-white
+                        {% endif %}">
+                        <h5 class="mb-0">
+                            <i class="bi bi-flag me-2"></i>Estado de la Validación
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        {% if submission.status.value == 'pendiente' %}
+                            <i class="bi bi-clock display-1 text-warning"></i>
+                            <h4 class="mt-2 text-warning">Pendiente</h4>
+                            <p class="text-muted">Su validación está siendo revisada por nuestro equipo</p>
+                        {% elif submission.status.value == 'aprobado' %}
+                            <i class="bi bi-check-circle display-1 text-success"></i>
+                            <h4 class="mt-2 text-success">Aprobado</h4>
+                            <p class="text-muted">¡Felicitaciones! Su validación ha sido aprobada</p>
+                        {% elif submission.status.value == 'rechazado' %}
+                            <i class="bi bi-x-circle display-1 text-danger"></i>
+                            <h4 class="mt-2 text-danger">Rechazado</h4>
+                            <p class="text-muted">Su validación necesita correcciones. Contacte al administrador.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de Almacenamiento -->
+        <div class="alert alert-info d-flex align-items-center mb-4">
+            <i class="bi bi-cloud-check me-2"></i>
+            <div class="flex-grow-1">
+                <strong>Documentos en Google Cloud Storage:</strong> Sus archivos están almacenados de forma segura.
+            </div>
+        </div>
+
+        <!-- Respuestas del Formulario -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check me-2"></i>Respuestas del Formulario
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if responses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="40%">Campo</th>
+                                    <th width="35%">Respuesta</th>
+                                    <th width="25%">Documento Adjunto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for response in responses %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ response.field_label }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ response.field_key }}</small>
+                                    </td>
+                                    <td>
+                                        {% if response.value_text %}
+                                            {{ response.value_text }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if response.file_drive_id %}
+                                            {% if response.file_drive_id.startswith('gcs://') %}
+                                                <!-- Archivo en Google Cloud Storage -->
+                                                <div class="d-flex align-items-center">
+                                                    <i class="bi bi-cloud-check me-2 text-primary"></i>
+                                                    <div>
+                                                        <span class="badge bg-primary mb-1">GCS</span>
+                                                        <br>
+                                                        <small class="text-muted">{{ response.file_name }}</small>
+                                                        <br>
+                                                        {% set path_parts = response.file_drive_id.replace('gcs://', '').split('/') %}
+                                                        {% if path_parts|length >= 3 %}
+                                                            {% set provider_id = path_parts[0] %}
+                                                            {% set section = path_parts[1] %}
+                                                            {% set filename = path_parts[2] %}
+                                                            <a href="https://storage.googleapis.com/dropi-validaciones-prod/providers/{{ provider_id }}/{{ section }}/{{ filename }}" 
+                                                               class="text-decoration-none" target="_blank">
+                                                                <i class="bi bi-download me-1"></i>Descargar
+                                                            </a>
+                                                        {% else %}
+                                                            <a href="{{ url_for('main.download_file', file_id=response.file_drive_id) }}" 
+                                                               class="text-decoration-none">
+                                                                <i class="bi bi-download me-1"></i>Descargar
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            {% elif response.file_drive_id.startswith('local_') %}
+                                                <!-- Archivo local -->
+                                                <div class="d-flex align-items-center">
+                                                    <i class="bi bi-hdd me-2 text-secondary"></i>
+                                                    <div>
+                                                        <span class="badge bg-secondary mb-1">Local</span>
+                                                        <br>
+                                                        <small class="text-muted">{{ response.file_name }}</small>
+                                                        <br>
+                                                        <a href="{{ url_for('main.download_file', file_id=response.file_drive_id) }}" 
+                                                           class="text-decoration-none">
+                                                            <i class="bi bi-download me-1"></i>Descargar
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <!-- Archivo con ID desconocido - intentar descarga unificada -->
+                                                <div class="d-flex align-items-center">
+                                                    <i class="bi bi-file-earmark me-2 text-warning"></i>
+                                                    <div>
+                                                        <span class="badge bg-warning text-dark mb-1">Desconocido</span>
+                                                        <br>
+                                                        <small class="text-muted">{{ response.file_name }}</small>
+                                                        <br>
+                                                        <a href="{{ url_for('main.download_file', file_id=response.file_drive_id) }}" 
+                                                           class="text-decoration-none">
+                                                            <i class="bi bi-download me-1"></i>Descargar
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% elif response.file_name %}
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-file-earmark me-1"></i>{{ response.file_name }} (Sin ID)
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">Sin archivo</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-file-earmark display-1 text-muted"></i>
+                        <h5 class="mt-3">No hay respuestas registradas</h5>
+                        <p class="text-muted">No se encontraron datos para este envío</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card border-secondary">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="bi bi-clock-history me-2"></i>Cronología
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-circle-fill text-primary me-2" style="font-size: 0.5rem;"></i>
+                                <strong>Enviado:</strong> {{ submission.timestamp.strftime('%d/%m/%Y %H:%M') }}
+                            </li>
+                            {% if submission.status.value != 'pendiente' %}
+                            <li class="mb-2">
+                                <i class="bi bi-circle-fill 
+                                   {% if submission.status.value == 'aprobado' %}text-success
+                                   {% else %}text-danger{% endif %} me-2" style="font-size: 0.5rem;"></i>
+                                <strong>{{ submission.status.value|title }}:</strong> En revisión
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-question-circle me-2"></i>¿Necesita Ayuda?
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">Si tiene dudas sobre su validación:</p>
+                        <ul class="mb-3">
+                            <li>Revise que todos los documentos estén completos</li>
+                            <li>Verifique que la información sea correcta</li>
+                            <li>Contacte al administrador si necesita soporte</li>
+                        </ul>
+                        <a href="mailto:admin@empresa.com" class="btn btn-primary btn-sm">
+                            <i class="bi bi-envelope me-1"></i>Contactar Soporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

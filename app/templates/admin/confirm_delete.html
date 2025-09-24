@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Eliminación - DROPI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Confirmar Eliminación
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            ¡Atención! Esta acción no se puede deshacer
+                        </h5>
+                        <p class="mb-0">
+                            Estás a punto de eliminar permanentemente la validación del proveedor:
+                        </p>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">Información de la Validación</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Proveedor:</strong> {{ submission.proveedor_nombre }}</p>
+                                    <p><strong>Identificación:</strong> {{ submission.proveedor_identificacion }}</p>
+                                    <p><strong>Email:</strong> {{ submission.proveedor_email }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>País:</strong> {{ submission.proveedor_pais }}</p>
+                                    <p><strong>Tipo:</strong> {{ submission.proveedor_tipo.value }}</p>
+                                    <p><strong>Estado:</strong> 
+                                        <span class="badge 
+                                            {% if submission.status.value == 'PENDIENTE' %}bg-warning
+                                            {% elif submission.status.value == 'APROBADO' %}bg-success
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ submission.status.value }}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            <p><strong>Fecha de Creación:</strong> {{ submission.timestamp.strftime('%d/%m/%Y %H:%M') }}</p>
+                            <p><strong>Creado por:</strong> {{ submission.dropi_user.nombre if submission.dropi_user else 'Desconocido' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i>
+                            ¿Qué se eliminará?
+                        </h6>
+                        <ul class="mb-0">
+                            <li>La validación completa del proveedor</li>
+                            <li>Todos los campos y respuestas asociadas</li>
+                            <li>Información de archivos subidos</li>
+                            <li>Historial de cambios</li>
+                        </ul>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('admin.delete_submission', submission_id=submission.id) }}">
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.view_submission', submission_id=submission.id) }}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i>
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                                Confirmar Eliminación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card.border-danger {
+    border-width: 2px;
+}
+
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+
+.alert-info {
+    border-left: 4px solid #17a2b8;
+}
+</style>
+{% endblock %} 

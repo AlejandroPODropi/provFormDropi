@@ -1,0 +1,153 @@
+{
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Service",
+  "metadata": {
+    "annotations": {
+      "run.googleapis.com/client-name": "gcloud",
+      "run.googleapis.com/client-version": "525.0.0",
+      "run.googleapis.com/ingress": "all",
+      "run.googleapis.com/ingress-status": "all",
+      "run.googleapis.com/operation-id": "7b00c1a1-47c5-4729-baad-d5e21fd4c92f",
+      "run.googleapis.com/urls": "[\"https://dropi-staging-452501287657.us-central1.run.app\",\"https://dropi-staging-5mnyfprq2a-uc.a.run.app\"]",
+      "serving.knative.dev/creator": "desplieguesdevatt@gmail.com",
+      "serving.knative.dev/lastModifier": "desplieguesdevatt@gmail.com"
+    },
+    "creationTimestamp": "2025-06-18T03:33:53.488796Z",
+    "generation": 12,
+    "labels": {
+      "cloud.googleapis.com/location": "us-central1"
+    },
+    "name": "dropi-staging",
+    "namespace": "452501287657",
+    "resourceVersion": "AAY30cd0Jaw",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/452501287657/services/dropi-staging",
+    "uid": "f506b5f4-85de-4027-9f18-4b88f12cd967"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "annotations": {
+          "autoscaling.knative.dev/maxScale": "10",
+          "run.googleapis.com/client-name": "gcloud",
+          "run.googleapis.com/client-version": "525.0.0",
+          "run.googleapis.com/cloudsql-instances": "dropi-validacion-2025:us-central1:dropi-sql",
+          "run.googleapis.com/startup-cpu-boost": "true"
+        },
+        "labels": {
+          "client.knative.dev/nonce": "breblghdyn",
+          "run.googleapis.com/startupProbeType": "Default"
+        }
+      },
+      "spec": {
+        "containerConcurrency": 80,
+        "containers": [
+          {
+            "env": [
+              {
+                "name": "FLASK_ENV",
+                "value": "staging"
+              },
+              {
+                "name": "FLASK_APP",
+                "value": "run.py"
+              },
+              {
+                "name": "FLASK_DEBUG",
+                "value": "1"
+              },
+              {
+                "name": "DATABASE_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "latest",
+                    "name": "dropi-staging-db-url"
+                  }
+                }
+              },
+              {
+                "name": "GOOGLE_CLIENT_ID",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "latest",
+                    "name": "dropi-staging-oauth-secrets-client-id"
+                  }
+                }
+              },
+              {
+                "name": "GOOGLE_CLIENT_SECRET",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "latest",
+                    "name": "dropi-staging-oauth-secrets-client-secret"
+                  }
+                }
+              }
+            ],
+            "image": "gcr.io/dropi-validacion-2025/dropi-staging",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http1"
+              }
+            ],
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "512Mi"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 1,
+              "periodSeconds": 240,
+              "tcpSocket": {
+                "port": 8080
+              },
+              "timeoutSeconds": 240
+            }
+          }
+        ],
+        "serviceAccountName": "452501287657-compute@developer.gserviceaccount.com",
+        "timeoutSeconds": 300
+      }
+    },
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100
+      }
+    ]
+  },
+  "status": {
+    "address": {
+      "url": "https://dropi-staging-5mnyfprq2a-uc.a.run.app"
+    },
+    "conditions": [
+      {
+        "lastTransitionTime": "2025-06-18T05:19:54.234284Z",
+        "status": "True",
+        "type": "Ready"
+      },
+      {
+        "lastTransitionTime": "2025-06-18T05:19:48.432996Z",
+        "status": "True",
+        "type": "ConfigurationsReady"
+      },
+      {
+        "lastTransitionTime": "2025-06-18T05:19:54.203113Z",
+        "status": "True",
+        "type": "RoutesReady"
+      }
+    ],
+    "latestCreatedRevisionName": "dropi-staging-00012-gl2",
+    "latestReadyRevisionName": "dropi-staging-00012-gl2",
+    "observedGeneration": 12,
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100,
+        "revisionName": "dropi-staging-00012-gl2"
+      }
+    ],
+    "url": "https://dropi-staging-5mnyfprq2a-uc.a.run.app"
+  }
+}
