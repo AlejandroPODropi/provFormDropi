@@ -1,48 +1,85 @@
-# 🚀 DROPI - Validación de Proveedores
-
-Sistema de validación de proveedores para DROPI, desarrollado en Flask y desplegado en Google Cloud Platform.
+# 🚀 DROPI Backend API
+### Sistema FastAPI puro para validación de proveedores
 
 ## 📋 **Estado del Proyecto**
 
-✅ **EN PRODUCCIÓN** - Sistema completamente funcional  
-🌐 **URL**: https://dropi-prod-452501287657.us-central1.run.app  
-📅 **Última actualización**: 25 de Junio, 2025
+✅ **BACKEND API PURO** - Migración FastAPI completada  
+🚀 **Arquitectura moderna**: FastAPI + SQLModel + PostgreSQL + GCS  
+📅 **Última actualización**: 24 de Septiembre, 2025
+
+> **🎯 Backend API únicamente - Sin componentes de frontend**
 
 ---
 
 ## 🎯 **Funcionalidades Principales**
 
-### ✅ **Implementadas y Funcionando**
-- **Autenticación**: Login/Registro de empleados Dropi
-- **Formularios Dinámicos**: Por país con validaciones específicas
-- **Almacenamiento GCS**: Google Cloud Storage para archivos
-- **Descargas Directas**: URLs públicas para descarga rápida
-- **Panel Administrativo**: Gestión de validaciones y estadísticas
-- **Base de Datos**: PostgreSQL con transacciones atómicas
-- **Despliegue**: Cloud Run con escalabilidad automática
+### 🔥 **Características del Backend API**
+- ⚡ **FastAPI**: Framework async moderno y rápido
+- 🔐 **JWT + RBAC**: Autenticación segura con roles
+- 🗄️ **SQLModel**: ORM moderno con tipado completo
+- 🐘 **PostgreSQL**: Base de datos robusta y escalable
+- ☁️ **Google Cloud Storage**: Almacenamiento de archivos en la nube
+- 📊 **OpenAPI**: Documentación automática en `/docs`
+- 🛡️ **Security**: Middlewares CORS, HSTS, CSP
+- 🔍 **Monitoring**: Health checks y logs estructurados
 
-### 🔧 **Arquitectura Técnica**
-- **Backend**: Flask + SQLAlchemy + Alembic
-- **Frontend**: Bootstrap + JavaScript
-- **Base de Datos**: PostgreSQL (Cloud SQL)
-- **Almacenamiento**: Google Cloud Storage
-- **Despliegue**: Google Cloud Run
-- **Monitoreo**: Cloud Logging
+### 🏗️ **Stack Tecnológico**
+```
+📦 Backend API Stack:
+├── 🚀 FastAPI (Python 3.11+)
+├── 🗄️ SQLModel + SQLAlchemy 2.0  
+├── 🐘 PostgreSQL (Cloud SQL)
+├── ☁️ Google Cloud Storage
+├── 🔐 JWT + Passlib + BCrypt
+├── 🐳 Docker + Cloud Run
+└── 📊 Pydantic validation
+```
 
 ---
 
-## 🚀 **Acceso Rápido**
+## 🚀 **Quick Start**
 
-### **Credenciales de Administrador**
-- **Email**: `admin@dropi.co`
-- **Contraseña**: `Admin123`
-- **URL**: https://dropi-prod-452501287657.us-central1.run.app
+### **Setup y Desarrollo**
+```bash
+# 1. Instalar dependencias
+pip install -r requirements.txt
 
-### **Endpoints Principales**
-- **Dashboard**: `/dashboard`
-- **Formulario**: `/validacion`
-- **Health Check**: `/health`
-- **Admin**: `/admin`
+# 2. Configurar variables de entorno (.env)
+DATABASE_URL=postgresql://user:pass@host:port/db
+SECRET_KEY=your-secret-key
+GCS_BUCKET_NAME=your-gcs-bucket
+
+# 3. Inicializar base de datos
+python init_db.py
+
+# 4. Crear usuario administrador
+python create_admin.py "Admin" "admin@dropi.co" "password123"
+
+# 5. Ejecutar servidor
+uvicorn main:app --reload
+```
+
+### **Endpoints API Principales**
+```
+🌐 Base URL: http://localhost:8000
+
+📖 Documentación:
+  GET /docs              # Swagger UI
+  GET /redoc             # ReDoc
+  GET /health            # Health check
+
+🔐 Autenticación:
+  POST /api/v1/auth/login         # JWT login
+  GET  /api/v1/auth/me            # Current user
+  POST /api/v1/auth/users         # Create user (admin)
+
+📋 Validaciones:
+  GET    /api/v1/submissions      # List submissions
+  POST   /api/v1/submissions      # Create submission  
+  GET    /api/v1/submissions/{id} # Get submission
+  PUT    /api/v1/submissions/{id} # Update submission
+  DELETE /api/v1/submissions/{id} # Delete submission
+```
 
 ---
 
@@ -80,10 +117,12 @@ Toda la documentación detallada se encuentra en la carpeta [`docs/`](docs/):
 │     ├── Memoria: 1 GB                                       │
 │     └── Instancias: 0-10                                    │
 ├─────────────────────────────────────────────────────────────┤
-│  🗄️ Cloud SQL (dropi-prod)                                  │
+│  🗄️ Cloud SQL (dropi-prod-sql)                             │
 │     ├── Motor: PostgreSQL 14                                │
 │     ├── Base de datos: dropi_prod                           │
-│     └── Usuario: dropi_user                                 │
+│     ├── Usuario: dropi_prod_user                            │
+│     ├── IP Pública: 34.122.148.31                          │
+│     └── Ubicación: us-central1-c                           │
 ├─────────────────────────────────────────────────────────────┤
 │  ☁️ Cloud Storage (dropi-validaciones-prod)                 │
 │     ├── Almacenamiento: Archivos de formularios             │
@@ -93,7 +132,7 @@ Toda la documentación detallada se encuentra en la carpeta [`docs/`](docs/):
 │  🔐 Secret Manager                                          │
 │     ├── Credenciales de base de datos                       │
 │     ├── Nombre del bucket GCS                               │
-│     └── Clave secreta Flask                                 │
+│     └── Clave secreta FastAPI                               │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -148,7 +187,7 @@ Para soporte técnico o consultas sobre el sistema:
 
 ---
 
-**🏢 DROPI - Validación de Proveedores**  
-**📅 Fecha de Finalización**: 25 de Junio, 2025  
-**🚀 Estado**: ✅ **COMPLETADO EXITOSAMENTE**  
-**📚 Documentación**: 17 archivos organizados en `docs/` # provFormDropi
+**🏢 DROPI - Validación de Proveedores Backend**  
+**📅 Fecha de Migración**: 24 de Septiembre, 2025  
+**🚀 Estado**: 🔄 **MIGRANDO A FASTAPI**  
+**📚 Documentación**: 17 archivos organizados en `docs/`

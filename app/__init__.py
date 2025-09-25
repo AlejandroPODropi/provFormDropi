@@ -1,85 +1,49 @@
-import os
-import logging
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
-from flask_login import LoginManager
-from flask_cors import CORS
-from dotenv import load_dotenv
+"""
+DROPI Backend API - Sistema de Validación de Proveedores
+Pure FastAPI Backend - No Frontend Components
+"""
 
-# Cargar variables de entorno desde .env
-load_dotenv()
+__version__ = "2.0.0"
+__title__ = "DROPI Backend API"
+__description__ = "Sistema de validación de proveedores - Backend FastAPI puro"
+__author__ = "DROPI Team"
+__license__ = "Private"
 
-# Importar configuraciones
-from app.config import Config  # Configuración para desarrollo
+# API Information
+API_VERSION = "v1"
+API_TITLE = "DROPI Validación API"
+API_DESCRIPTION = """
+🚀 **DROPI Backend API**
 
-db = SQLAlchemy()
-migrate = Migrate()
-login_manager = LoginManager()
-login_manager.login_view = 'auth.login'
-login_manager.login_message = 'Por favor inicia sesión para acceder a esta página.'
-login_manager.login_message_category = 'info'
+Sistema moderno para validación de proveedores construido con FastAPI.
 
-def create_app(config_name=None):
-    """Factory function para crear la aplicación Flask"""
-    app = Flask(__name__)
-    
-    # Detectar ambiente
-    if config_name is None:
-        config_name = os.environ.get('FLASK_ENV', 'development')
-    
-    # Cargar configuración para desarrollo
-    config_obj = Config()  # Instanciar para ejecutar __init__
-    app.config.from_object(Config)
-    
-    # Configurar logging
-    setup_logging(app, config_name)
-    
-    # Inicializar extensiones
-    db.init_app(app)
-    migrate.init_app(app, db)  # Habilitado para aplicar migraciones
-    login_manager.init_app(app)
-    
-    # Configurar CORS
-    CORS(app)
-    
-    # Registrar Blueprints
-    from app.routes.auth import auth_bp
-    from app.routes.main import main_bp
-    from app.routes.admin import admin_bp
+## Características:
+- 🔐 **JWT Authentication** con roles RBAC
+- 🗄️ **PostgreSQL + SQLModel** para persistencia
+- ☁️ **Google Cloud Storage** para archivos
+- 📊 **Auto-documentación** OpenAPI/Swagger
+- 🛡️ **Security middlewares** avanzados
+- 🔍 **Health checks** integrados
 
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(main_bp)
-    app.register_blueprint(admin_bp)
-    
-    # Configurar manejo de errores
-    setup_error_handlers(app)
-    
-    # Log de inicialización
-    app.logger.info(f'DROPI Validación de Proveedores iniciado en modo {config_name}')
-    
-    return app
+## Endpoints Principales:
+- **Auth**: `/api/v1/auth/*` - Autenticación JWT
+- **Submissions**: `/api/v1/submissions/*` - CRUD validaciones
+- **Files**: Upload/download de documentos
+- **Admin**: Gestión de usuarios y configuración
+"""
 
-def setup_logging(app, config_name):
-    """Configurar logging para desarrollo"""
-    # Logging simple para desarrollo
-    logging.basicConfig(level=logging.INFO)
+# Export core components
+from app.core.config import get_settings
+from app.core.database import get_engine, init_db
 
-def setup_error_handlers(app):
-    """Configurar manejo de errores"""
-    @app.errorhandler(404)
-    def not_found_error(error):
-        from flask import render_template
-        return render_template('errors/404.html'), 404
-    
-    @app.errorhandler(500)
-    def internal_error(error):
-        from flask import render_template
-        db.session.rollback()
-        return render_template('errors/500.html'), 500
-    
-    @app.errorhandler(413)
-    def file_too_large(error):
-        from flask import flash, redirect, url_for
-        flash('El archivo es demasiado grande. Tamaño máximo: 16MB', 'error')
-        return redirect(url_for('main.submit_form')) 
+__all__ = [
+    "__version__",
+    "__title__", 
+    "__description__",
+    "API_VERSION",
+    "API_TITLE", 
+    "API_DESCRIPTION",
+    "get_settings",
+    "get_engine",
+    "init_db"
+] 

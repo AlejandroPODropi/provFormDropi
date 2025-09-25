@@ -22,7 +22,7 @@ Sistema web para la validación y gestión de proveedores con integración a Goo
 
 ## 🏗️ **Arquitectura**
 
-- **Backend:** Flask (Python)
+- **Backend:** FastAPI (Python)
 - **Base de datos:** PostgreSQL (Google Cloud SQL)
 - **Despliegue:** Google Cloud Run
 - **Autenticación:** Google OAuth2
@@ -121,7 +121,7 @@ https://dropi-prod-5mnyfprq2a-uc.a.run.app/oauth2callback
 
 ```
 provFormDropi/
-├── app/                    # Aplicación Flask
+├── app/                    # Aplicación FastAPI
 │   ├── routes/            # Rutas de la aplicación
 │   ├── templates/         # Plantillas HTML
 │   ├── static/           # Archivos estáticos
@@ -144,10 +144,10 @@ python run.py
 gunicorn --config gunicorn.conf.py run:app
 
 # Crear migración
-flask db migrate -m "Descripción"
+alembic revision --autogenerate -m "Descripción"
 
 # Aplicar migraciones
-flask db upgrade
+alembic upgrade head
 ```
 
 ### Producción

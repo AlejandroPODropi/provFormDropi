@@ -1,50 +1,60 @@
-# Usa Python 3.9 como base
-FROM python:3.9-slim
+# Dockerfile para FastAPI - Python 3.11 slim optimizado
+FROM python:3.11-slim
 
-# Establece el directorio de trabajo
-WORKDIR /app
+# Variables de entorno para optimización de Python
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=random \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Instala las dependencias del sistema
-RUN apt-get update && apt-get install -y \
+# Crear usuario no-root para seguridad
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+# Instalar dependencias del sistema necesarias para WeasyPrint y PDF generation
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    libpq-dev \
+    libcairo2 \
+    libcairo2-dev \
+    libpango-1.0-0 \
+    libpangocairo-1.0-0 \
+    libgdk-pixbuf2.0-0 \
+    libffi-dev \
+    shared-mime-info \
+    libjpeg62-turbo-dev \
+    zlib1g-dev \
+    libfreetype6-dev \
+    liblcms2-dev \
+    libtiff5-dev \
+    tk-dev \
+    tcl-dev \
+    libharfbuzz-dev \
+    libxml2-dev \
+    libxslt-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copia los archivos de requisitos primero (para aprovechar la caché de Docker)
-COPY requirements.txt .
+# Crear directorios de trabajo
+WORKDIR /app
 
-# Instala las dependencias
+# Copiar y instalar dependencias Python
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copia el resto del código
+# Copiar código fuente
 COPY . .
 
-# Eliminar create_tables.py para evitar ejecución automática
-RUN rm -f create_tables.py
+# Cambiar propietario a usuario no-root
+RUN chown -R appuser:appuser /app
 
-# Expone el puerto que usará la aplicación
-EXPOSE 8080
+# Cambiar a usuario no-root
+USER appuser
 
-# Configura las variables de entorno
-ENV FLASK_APP=run.py
-ENV FLASK_ENV=production
-ENV PYTHONUNBUFFERED=1
+# Health check
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
 
-# Crea el script de inicio
-RUN echo '#!/bin/bash\n\
-echo "=== INICIANDO DROPI VALIDACIÓN DE PROVEEDORES ==="\n\
-echo "Ejecutando /app/init_db.py..."\n\
-cd /app\n\
-python /app/init_db.py\n\
-if [ $? -eq 0 ]; then\n\
-    echo "Base de datos inicializada exitosamente"\n\
-    echo "Iniciando aplicación..."\n\
-    exec gunicorn --bind 0.0.0.0:8080 --log-level info --workers 2 --timeout 120 run:app\n\
-else\n\
-    echo "Error al inicializar la base de datos"\n\
-    exit 1\n\
-fi' > /app/start.sh && \
-chmod +x /app/start.sh
+# Puerto por defecto
+EXPOSE 8000
 
-# Comando para ejecutar el script de inicio
-CMD ["/app/start.sh"]
+# Comando por defecto usando Uvicorn con configuración de producción
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--access-log", "--log-level", "info"]
