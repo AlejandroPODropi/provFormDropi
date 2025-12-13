@@ -1,0 +1,45 @@
+<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="boxGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFB74D"/>
+      <stop offset="100%" style="stop-color:#FF9800"/>
+    </linearGradient>
+    <linearGradient id="boxGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFA726"/>
+      <stop offset="100%" style="stop-color:#F57C00"/>
+    </linearGradient>
+    <linearGradient id="tapeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#8D6E63"/>
+      <stop offset="100%" style="stop-color:#A1887F"/>
+    </linearGradient>
+    <filter id="boxShadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#FF6D00" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Box Base -->
+  <g filter="url(#boxShadow)">
+    <!-- Front Face -->
+    <path d="M 30 60 L 100 100 L 170 60 L 170 130 L 100 160 L 30 130 Z" fill="url(#boxGrad1)"/>
+    
+    <!-- Top Face -->
+    <path d="M 30 60 L 100 20 L 170 60 L 100 100 Z" fill="url(#boxGrad2)"/>
+    
+    <!-- Left Face (darker) -->
+    <path d="M 30 60 L 100 100 L 100 160 L 30 130 Z" fill="#E65100" opacity="0.3"/>
+  </g>
+  
+  <!-- Tape Horizontal -->
+  <path d="M 30 95 L 100 55 L 170 95" stroke="url(#tapeGrad)" stroke-width="12" fill="none" stroke-linecap="round"/>
+  
+  <!-- Tape Vertical -->
+  <path d="M 100 20 L 100 100" stroke="url(#tapeGrad)" stroke-width="12" fill="none"/>
+  
+  <!-- Label -->
+  <rect x="140" y="110" width="25" height="18" rx="2" fill="#FFFFFF" opacity="0.9"/>
+  <line x1="145" y1="116" x2="160" y2="116" stroke="#E0E0E0" stroke-width="2"/>
+  <line x1="145" y1="121" x2="155" y2="121" stroke="#E0E0E0" stroke-width="2"/>
+  
+  <!-- Shine Effect -->
+  <path d="M 50 50 L 80 35" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+</svg>

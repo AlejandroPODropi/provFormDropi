@@ -1,0 +1,51 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info
+.eggs
+dist
+build
+.venv
+venv
+ENV
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Archivos locales
+.env
+.env.local
+.env.*.local
+instance/
+tmp_uploads/
+
+# Tests
+tests/
+*.test.py
+test_*.py
+
+# Documentación local
+docs/
+*.md
+!README.md
+
+# macOS
+.DS_Store
+
+# Archivos temporales
+*.tmp
+*.bak
